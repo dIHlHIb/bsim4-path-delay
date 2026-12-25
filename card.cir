@@ -1,0 +1,169 @@
+t
+* Fixed path experiment. PTM 45 nm HP coefficients. See MODEL.md.
+.model down nmos level=54 version=4.8.0
++ acde=1 agidl=0.0002 agisl=0.0002 ags=0
++ aigbacc=0.012 aigbinv=0.014 aigc=0.02 aigsd=0.02
++ alpha0=0.074 alpha1=0.005 beta0=3e+1 bgidl=2.1e+9
++ bgisl=2.1e+9 bigbacc=0.0028 bigbinv=0.004 bigc=0.0025
++ bigsd=0.0025 capmod=2 cdsc=0 cgbo=2.56e-011
++ cgdl=2.653e-10 cgdo=1.1e-10 cgidl=0.0002 cgisl=0.0002
++ cgsl=2.653e-010 cgso=1.1e-010 cigbacc=0.002 cigbinv=0.004
++ cigc=0.002 cigsd=0.002 cjd=0.0005 cjswd=5e-10
++ cjswgd=5e-10 cjswgs=3e-010 ckappad=0.03 ckappas=0.03
++ cvchargemod=1 delta=0.01 diomod=1 drout=0.5
++ dsub=0.1 dtox=2.5e-10 dvt0=1 dvt0w=0
++ dvt1=2 dvt2=0 dvtp0=1e-10 dvtp1=0.1
++ dwj=0 egidl=0.8 egisl=0.8 eigbinv=1.1
++ epsrox=3.9 eta0=0.0055 etab=0 fprout=0.2
++ gidlmod=0 igbmod=1 igcmod=1 jsd=0.0001
++ jss=0.0001 jswd=1e-11 jswgd=1e-10 jswgs=1e-010
++ jsws=1e-011 k1=0.4 k2=0 k3=0
++ keta=0.04 lint=3.75e-9 lpe0=0 lpeb=0
++ minv=0.05 mjswd=0.33 mjswgd=0.33 mobmod=0
++ moin=15 ndep=3.24e+18 nfactor=2.22 ngate=1e+23
++ nigbacc=1 nigbinv=3 nsd=2e+20 pclm=0.02
++ pdiblc1=0.001 pdiblc2=0.001 pdiblcb=-0.005 pdits=0.08
++ pditsd=0.23 pditsl=2.3e+6 permod=1 pigcd=1
++ prwg=0 pscbe1=8.14e+8 pscbe2=1e-7 pvag=1e-20
++ rbodymod=0 rdsmod=0 rdsw=155 rgatemod=0
++ rsh=0 tnom=27 toxe=1.25e-9 toxm=1.25e-9
++ toxp=1e-9 toxref=1.25e-9 u0=0.054 ua=6e-10
++ ub=1.2e-18 uc=0 vfb=-0.55 voff=-0.13
++ voffcv=0.02 voffl=0 vsat=1.7e+5 vth0=0.46893
++ wint=5e-9 xj=1.4e-8 xl=-2e-8 xpart=0
+.model up pmos level=54 version=4.8.0
++ acde=1 agidl=0.0002 agisl=0.0002 ags=1e-20
++ aigbacc=0.012 aigbinv=0.014 aigc=0.010687 aigsd=0.010687
++ alpha0=0.074 alpha1=0.005 beta0=3e+1 bgidl=2.1e+9
++ bgisl=2.1e+9 bigbacc=0.0028 bigbinv=0.004 bigc=0.0012607
++ bigsd=0.0012607 capmod=2 cdsc=0 cgbo=2.56e-011
++ cgdl=2.653e-10 cgdo=1.1e-10 cgidl=0.0002 cgisl=0.0002
++ cgsl=2.653e-010 cgso=1.1e-010 cigbacc=0.002 cigbinv=0.004
++ cigc=0.0008 cigsd=0.0008 cjd=0.0005 cjswd=5e-10
++ cjswgd=5e-10 cjswgs=3e-010 ckappad=0.03 ckappas=0.03
++ cvchargemod=1 delta=0.01 diomod=1 drout=0.56
++ dsub=0.1 dtox=3e-10 dvt0=1 dvt0w=0
++ dvt1=2 dvt2=-0.032 dvtp0=1e-11 dvtp1=0.05
++ dwj=0 egidl=0.8 egisl=0.8 eigbinv=1.1
++ epsrox=3.9 eta0=0.0055 etab=0 fprout=0.2
++ gidlmod=0 igbmod=1 igcmod=1 jsd=0.0001
++ jss=0.0001 jswd=1e-11 jswgd=1e-10 jswgs=1e-010
++ jsws=1e-011 k1=0.4 k2=-0.01 k3=0
++ keta=-0.047 lint=3.75e-9 lpe0=0 lpeb=0
++ minv=0.05 mjswd=0.33 mjswgd=0.33 mobmod=0
++ moin=15 ndep=2.44e+18 nfactor=2.1 ngate=1e+23
++ nigbacc=1 nigbinv=3 nsd=2e+20 pclm=0.12
++ pdiblc1=0.001 pdiblc2=0.001 pdiblcb=3.4e-8 pdits=0.08
++ pditsd=0.23 pditsl=2.3e+6 permod=1 pigcd=1
++ prwg=0 pscbe1=8.14e+8 pscbe2=9.58e-7 pvag=1e-20
++ rbodymod=0 rdsmod=0 rdsw=155 rgatemod=0
++ rsh=0 tnom=27 toxe=1.3e-9 toxm=1.3e-9
++ toxp=1e-9 toxref=1.3e-9 u0=0.02 ua=2e-9
++ ub=5e-19 uc=0 vfb=0.55 voff=-0.126
++ voffcv=0.02 voffl=0 vsat=1.5e+5 vth0=-0.49158
++ wint=5e-9 xj=1.4e-8 xl=-2e-8 xpart=0
+
+m1 d g 0 0 down w=1u l=45n
+vd d 0 1
+vg g 0 1
+.control
+op
+showmod m1 : geomod
+showmod m1 : acnqsmod
+showmod m1 : trnqsmod
+showmod m1 : binunit
+showmod m1 : paramchk
+showmod m1 : noff
+showmod m1 : ijthsfwd
+showmod m1 : ijthdfwd
+showmod m1 : ijthsrev
+showmod m1 : ijthdrev
+showmod m1 : bvs
+showmod m1 : bvd
+showmod m1 : xjbvs
+showmod m1 : xjbvd
+showmod m1 : pbs
+showmod m1 : pbd
+showmod m1 : njs
+showmod m1 : njd
+showmod m1 : tcj
+showmod m1 : tpb
+showmod m1 : kt1
+showmod m1 : ute
+showmod m1 : dmcg
+showmod m1 : xgw
+showmod m1 : xgl
+showmod m1 : rshg
+showmod m1 : gbmin
+showmod m1 : rbpb
+showmod m1 : ngcon
+showmod m1 : wr
+showmod m1 : w0
+showmod m1 : a0
+showmod m1 : a1
+showmod m1 : a2
+showmod m1 : b0
+showmod m1 : b1
+showmod m1 : ll
+showmod m1 : wl
+showmod m1 : lln
+showmod m1 : wln
+showmod m1 : lw
+showmod m1 : ww
+showmod m1 : lwn
+showmod m1 : wwn
+showmod m1 : lwl
+showmod m1 : wwl
+showmod m1 : k3b
+showmod m1 : dvt1w
+showmod m1 : dvt2w
+showmod m1 : phin
+showmod m1 : cdscb
+showmod m1 : cdscd
+showmod m1 : cit
+showmod m1 : dwg
+showmod m1 : dwb
+showmod m1 : rsw
+showmod m1 : rdw
+showmod m1 : rdswmin
+showmod m1 : rdwmin
+showmod m1 : rswmin
+showmod m1 : prwb
+showmod m1 : nigc
+showmod m1 : poxedge
+showmod m1 : ntox
+showmod m1 : xrcrg1
+showmod m1 : xrcrg2
+showmod m1 : cjs
+showmod m1 : mjs
+showmod m1 : pbsws
+showmod m1 : cjsws
+showmod m1 : mjsws
+showmod m1 : pbswgs
+showmod m1 : mjswgs
+showmod m1 : mjd
+showmod m1 : pbswd
+showmod m1 : pbswgd
+showmod m1 : tpbsw
+showmod m1 : tcjsw
+showmod m1 : tpbswg
+showmod m1 : tcjswg
+showmod m1 : xtis
+showmod m1 : xtid
+showmod m1 : dmci
+showmod m1 : dmdg
+showmod m1 : dmcgt
+showmod m1 : rbpd
+showmod m1 : rbps
+showmod m1 : rbdb
+showmod m1 : rbsb
+showmod m1 : ua1
+showmod m1 : ub1
+showmod m1 : uc1
+showmod m1 : prt
+showmod m1 : at
+showmod m1 : fnoimod
+showmod m1 : tnoimod
+showmod m1 : cvchargemod
+.endc
+.end

@@ -1,0 +1,503 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.92in,headheight=15pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{booktabs,xcolor,lmodern}
+\definecolor{ink}{RGB}{17,58,83}
+\definecolor{accent}{RGB}{0,102,100}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=ink,pdfauthor={dIHlHIb},pdftitle={First-passage bounds for BSIM4 logic paths}]{hyperref}
+\linespread{1.10}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\head}[2]{\noindent{\sffamily\small\color{accent}\bfseries #1\hfill BSIM4 LOGIC PATHS}\\[-5pt]
+{\color{accent}\rule{\linewidth}{0.55pt}}\par\vspace{3pt}
+{\color{ink}\bfseries\LARGE #2}\par\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\bfseries\sffamily\large\color{ink}#1}\par}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+\begin{document}
+\head{01 / RESULT}{First-passage bounds for BSIM4 logic paths}
+\textsf{dIHlHIb}\hfill\textsf{25 December 2026}
+
+\sub{Abstract}
+We enclose the first output crossing of a 16- or 32-stage logic path with
+independent, time-constant voltage shifts at every gate. A charge-based
+clock keeps each shift fixed across the transition. For each of eight
+continuous boxes, two feasible vectors also give a lower bound on the
+delay spread. The largest certified ratio of enclosure width to spread is
+\textbf{2.9680}. Existence and the spread comparison hold for a differential
+inclusion. Every continuing local solution of the literal device law is
+covered. \textbf{Existence through every switch of the literal discontinuous
+model remains open.}
+
+\sub{Experiment and theorem}
+Drive the input from 0 to 1 V in 10 ps and then hold. Use 1 V supply and
+1 fF shunts on outputs and internal stack nodes. The inverter path has
+$N$ stages. The mixed path replaces its last two by a sensitized NAND2
+and NOR2, with isolated source-tied bodies and enlarged rail legs
+(page 3). The number of physical shifts in $[-W,W]$ is $2N$ or $2N+22$.
+Start at any root in the DC box on page 4. Delay is the infimum of
+times when the final output reaches or exceeds 0.5 V, minus 5 ps.
+
+\textbf{Theorem under the stated arithmetic assumptions.} For each shift
+vector a local DC root exists and the comparison inclusion continues
+through the measured event. Its delays, and those of all local literal
+solutions continuing through the event, belong to the following intervals.
+All certified entries are rounded outwards from the replay.
+\begin{center}
+\renewcommand{\arraystretch}{1.11}
+\begin{tabular}{lrr@{\quad}r@{\quad}rr}
+\toprule
+Path & $N$ & $W$ (mV) & Delay (ps) & Spread $\ge$ (ps) & Ratio $\le$\\
+\midrule
+Inverter & 16 & 10 & 76.14433--83.74802 & 2.62819 & 2.8932\\
+Inverter & 16 & 30 & 65.16890--93.12218 & 10.47348 & 2.6690\\
+Inverter & 32 & 10 & 154.05909--169.58140 & 5.33095 & 2.9118\\
+Inverter & 32 & 30 & 131.66719--188.67304 & 21.31030 & 2.6751\\
+\midrule
+Mixed & 16 & 10 & 77.51948--85.97546 & 3.29304 & 2.5679\\
+Mixed & 16 & 30 & 65.50941--96.29640 & 10.37304 & 2.9680\\
+Mixed & 32 & 10 & 155.43980--171.80479 & 6.81148 & 2.4026\\
+Mixed & 32 & 30 & 131.99107--191.85918 & 21.20990 & 2.8227\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{What the comparison measures}
+Set every gate shift positive at odd stages and negative at even ones,
+with magnitude $W$, for vector F. Reverse these choices for S.
+For a box $[L,U]$ and bounds $D_F\le f<s\le D_S$, the attainable
+spread of the inclusion is at least $s-f$, so $(U-L)/(s-f)$ bounds
+the ratio. This uses existence at F and S and makes no claim of
+optimality. Separate simulations give practical estimates on page 8.
+
+Phillips [1] studied parametric timing in BSIM4 inverter paths. The
+question here is how to check a bound over the entire shift box with
+both nonlinear terminal charge and conduction present. A gate voltage
+source also changes the loading of the preceding node. Threshold edits
+would define a different problem.
+\newpage
+\head{02 / DEVICE LAW}{What enters each node equation}
+\sub{Fixed specialization}
+Use the 45 nm high-performance coefficients [3] at 300.15 K with
+the explicit conventions of \code{device.h} and \code{MODEL.md}.
+Drawn length and width are 45 nm and $1\,\mu$m. The channel is 17.5
+by 990 nm. Each diffusion has area $10^{-13}$ m$^2$ and perimeter
+$1.3\,\mu$m. Tie every body to its own source. Use BSIM4.8.0 [2],
+MOBMOD, XPART, GIDLMOD and RDSMOD zero, CAPMOD 2, CVCHARGEMOD,
+IGCMOD, IGBMOD, PERMOD and DIOMOD one. Keep the internal series correction, with no external resistance or artificial conductance. The public card instead has RGATEMOD and RBODYMOD one and RSH 5. We set these to zero. The public card omits CVCHARGEMOD. With our version selector, ngspice 47 defaults it to zero. \code{MODEL.md} lists further card settings that are inactive here.
+
+A physical shift changes both current and charge, and the driver
+supplies both shifted gates. As in ngspice [4], exchange the channel
+tunneling fractions and assign impact to the acting drain on reversal.
+The channel tunneling prefactor uses raw acting gate bias, with depleted
+bias inside the auxiliary. Body tunneling uses physical gate-body bias.
+
+\sub{Normalized coordinates}
+Write $x_0=u$ for the input and $x_i=1-V_i$ on odd stages, $V_i$ on
+even ones. In an inverter each pair has a driving device
+(n on odd stages) with drop $1-x_i$ and gate $x_{i-1}$ plus its signed
+shift. In normalized volts its opponent has drop $x_i$ and gate $1-x_{i-1}$ plus a separate
+signed shift. Reflection changes the sign of a p shift. Write $F_i$ for
+drive minus opposition drain current at $i$, plus opposition minus drive
+gate current of pair $i+1$. Use mA, fC and ps.
+
+The comparison charge $H$ has zero partition regularizer. For each pair
+sum $A=\partial_d Q_d$, $L=-\partial_g Q_d$, $B=\partial_g Q_g$ and
+$R=-\partial_d Q_g$ over its devices, using normalized drop $d$ and gate
+$g$. With $v_i=\dot x_i$, KCL for this charge is
+\[
+ L_i v_{i-1}+(1+A_i+B_{i+1})v_i+R_{i+1}v_{i+1}=F_i.
+\]
+Terms beyond $N$ vanish. The prescribed $v_0$ is $1/10$ on the ramp
+and zero afterward. No symmetry of the matrix is assumed.
+
+\sub{Exchange of source and drain}
+Let $U>0$ be the charge drive, $t\in[0,1]$ the normalized effective
+channel drop and $z=1-t/2+\varepsilon/U$. The channel unit and source
+fraction are
+\[
+ E=1-t/2+t^2/(12z),\qquad
+ S=(1-4t/3+2t^2/3-2t^3/15)/(2z^2).
+\]
+The drain term is $-CU(E-S)$ forward and $-CUS$ reversed.
+Subtracting the intrinsic bulk charge gives the gate term
+$CU[1-(1-E)/b]$ in addition to accumulation, substrate and overlaps,
+where $b>1$ is the CV bulk factor. At $t=0$, $S=1/2$ for $H$.
+The literal $\varepsilon=10^{-20}$ V gives $S<1/2$ and a downward
+drain-charge step with continuous gate charge. Here $C$ is the
+channel area times the inversion centroid capacitance per unit area.
+
+\sub{Physical leakage terminals}
+For polarity-normalized drain-body bias $x$ and field $E_f>0$,
+equation 6.3 gives, for $x>0$,
+\[
+ I_{\rm GIDL}=W_{\rm CJ} A E_f\exp(-B/E_f)
+           \frac{x^3}{C_{\rm GIDL}+x^3},\qquad C_{\rm GIDL}=0.0002.
+\]
+Here $E_f=(x-V_{\rm gse}-0.8)/(3\,{\rm TOXE})$. Take $A,B$ from AGIDL and BGIDL.
+Use zero for either nonpositive argument and the exponent floor at $-100$.
+Enclose the monotone body fraction at the two endpoints, including
+zero. Physical source-body bias stays zero, so equation 6.4 gives
+zero GISL even on reverse channel operation.
+\newpage
+\head{03 / CIRCUIT}{A source node inside each logic stack}
+\sub{Two sensitized stages}
+At $N-1$ hold the other NAND input high. At $N$ hold the other NOR
+input low. In each stage the path-controlled transistor of the driving
+polarity sits at the output end of a series path. Its source connects
+through ten parallel unit transistors to the driving rail. Their gates
+are held on. Add a unit off transistor in parallel with the opposing
+path device. Every unit has its own gate shift. Fixed inputs are ideal.
+The two path gates load the preceding stage as before.
+
+The body of each transistor follows its own source. This requires
+isolated wells for the moving sources. The experiment does not cover
+shared substrates with independent body bias. For one such stage let
+$P$ denote previous progress, $X$ output progress and $S$ the distance
+of the internal node from the driving rail (physical voltage at the NAND,
+one minus voltage at the NOR). The upper transistor sees drop $1-X-S$
+and gate $P-S$ plus its signed shift. Rail units see $S$ and shifted
+one, the extra off device $X$ and shifted zero.
+
+\sub{Unreduced equations and elimination}
+Write $d,g$ subscripts for drain and gate, $u$ for the upper transistor
+and $j$ for a rail unit. Since source plus body balances drain plus gate,
+\[
+ H_S=S+\sum_j Q_{d,j}-Q_{d,u}-Q_{g,u},\qquad
+ F_S=I_{d,u}+I_{g,u}-\sum_j I_{d,j}.
+\]
+Add the off-device drain to the opposing output terms. Its gate has an
+ideal driver, hence contributes nothing to the previous row. For $A,L,B,R$
+of the upper device alone the new column on the output and previous rows
+has entries $A-L,R-B$. Thus
+\[
+ Z=1+\sum_j A_j+A-L+B-R,\qquad
+ \dot S=\frac{F_S-(A-R)\dot X-(L-B)\dot P}{Z}.
+\]
+Substitution preserves the tridiagonal path system. Check $Z>0$ and
+all later pivots. The enclosure of a rail unit multiplied by ten covers
+the sum of ten independent choices. The source interval can be split
+into up to three pieces before taking the hull. On an internal face,
+re-evaluate this link at the face and substitute both adjacent velocities
+back into the last equation. The time change uses a positive multiplier.
+
+\sub{A bound before elimination}
+The upper-device contributions to diagonal minus absolute off-diagonals
+on the $X,P,S$ rows respectively are
+\[
+ 2\min(0,L),\quad 2\min(0,R),\quad
+ 2\min(0,A-R)+2\min(0,B-L).
+\]
+Here $A>|L|$ and $B>|R|$ are verified on each cell. The first two
+contributions exceed $-0.25$ fF each. There is at most one of each
+per path row, in addition to its shunt. On the source row, combining
+the third lower bound with the shunt and the rail-unit drain minima
+gives more than 0.25 fF. These bounds apply to one-sided slopes and
+their averages. The charge clock uses the unreduced system with zero
+weight on both source rows.
+\newpage
+\head{04 / SOLUTIONS}{What continuation means at a switch}
+\sub{A continuous comparison charge}
+Let $Q$ denote literal node charge and $H$ the same law with
+$\varepsilon=0$. For $z\ge1/2$, differentiation in $z$ bounds the
+change in either drain fraction by $26\varepsilon/U$ and in the gate
+fraction by $\varepsilon/(3bU)$. Since $C<0.61$ fF, even summing all
+incident terminal errors on a stack node gives
+$\norm{Q-H}<10^{-17}$ fC. The map $H$ is continuous, piecewise smooth
+and locally Lipschitz, including across exchange.
+
+Work in the convex interior of the device grid, imposing the drop
+and gate constraints also on differences involving each moving source.
+For ordinary rows sum the minima of $A-|L|$ for n and p, add the shunt,
+and add any negative part of the summed minima of $B-|R|$ for gate
+loading. The margin exceeds 1.50 fF here. Page 3 gives a common bound
+$m=0.25$ fF for the mixed path. For fixed input and shifts, integrate the
+gradient on the segment from $x$ to $y$ and take a row of greatest
+coordinate change. Its diagonal dominates all other contributions, so
+\[
+             \norm{H(x)-H(y)}\ge m\norm{x-y}.
+\]
+Invariance of domain gives a local inverse. Indeed an interior ball
+of radius $r$ maps over a ball of radius $mr$ about its image center,
+by the estimate on its boundary. This suffices on the strictly interior
+tubes. The inverse is also locally Lipschitz in input by the bounded
+input derivatives.
+
+\sub{Literal law and comparison inclusion}
+A local literal trajectory has absolutely continuous total node charge
+and $\dot Q=F$ almost everywhere. Adjacent modes may switch at equal
+charge. Exclude distant resets. Define the continuous proxy $X$ by
+$H(X,u)=Q(x,u)$. Up to any first exit, $\norm{X-x}<10^{-12}$ V.
+The proxy is absolutely continuous. On a zero-drop level set the drop
+derivative vanishes almost everywhere there, so either adjoining tangent
+gives the same derivative along the trajectory.
+
+For the inclusion evolve $H(X,u)$ with the closed convex hull of
+branch-limit currents within $10^{-12}$ V of $X$, holding offsets
+fixed. With finite closed branch graphs, compact voltage neighborhoods
+and continuous inverse, this gives a locally bounded upper semicontinuous
+map in charge coordinates with nonempty compact convex values. The
+differential inclusion existence theorem gives a local trajectory.
+Bounded charge speed gives a limit at a finite endpoint. The strict
+barriers keep that limit inside the domain, allowing continuation.
+These arguments cover the literal proxy while it exists. They do not
+give a continuation theorem for a prescribed discontinuous selection.
+
+\sub{Local DC start}
+At $u=0$ the checker excludes discontinuous branches on the progress
+box $[5\cdot10^{-8},0.0002]$ per coordinate, including each $S$.
+These endpoints are binary64. The full unreduced currents point inward
+on every face, including gate loads, the two stack rows and the
+unloaded end. Poincar\'e--Miranda gives a root for every shift vector.
+Each root in this box puts the proxy in $[0,0.000201]$ per coordinate.
+No global DC uniqueness is assumed.
+\newpage
+\head{05 / BARRIERS}{From the input ramp to the last passage}
+\sub{Linear faces on a time interval}
+The file supplies lower and upper endpoint values. Interpolate linearly
+between successive ends. We bound $X_i$ and
+$Y_i=X_i+aX_{i-1}+bX_{i+1}$ with $(a,b)=(3/16,5/32)$ except at
+the end where $(a,b)=(5/16,0)$. Start the observations by interval
+evaluation. Each endpoint hull covers its linear segment. Intersections
+using an observation identity can only remove infeasible states.
+
+Tridiagonal elimination from the left and right expresses the adjacent
+velocities as $p-kv_i$ and $q-hv_i$. Across a row with diagonal $c$,
+left term $L$ and right term $R$, the left recursion sends
+$((F-Lp)/(c-Lk),R/(c-Lk))$. Exchange left and right to reverse it.
+All pivots are checked positive. With $P=c-Lk-Rh$,
+\[
+ v_i=(F-Lp-Rq)/P,\qquad
+ \dot Y_i=sF+(a-sL)p+(b-sR)q,\qquad s=(1-ak-bh)/P.
+\]
+Recompute the affected links with the tested face substituted. Wider
+messages remain valid farther away. Require the derivative of each
+inward slack to be strictly positive on its zero set.
+
+\textbf{First-exit argument.} At an active face all limiting velocities
+from nearby states are covered by the one-sided Jacobians and the closed
+current choices. Compactness and strict slack give a neighborhood with
+the same strict sign. Integrating there excludes outward motion starting
+at zero slack, even with several active faces. A first exit would have
+such an active face. At a knot use the next slab's one-sided derivative.
+This also proves the assertion with the independent variable below.
+
+\sub{Overlapping sections}
+Take $\ell$ equal to the binary64 rounding of $0.50000000001$.
+Collect the time and state hulls of all possible contacts of
+$(5X_1+3X_2)/8=\ell$ up to a guaranteed passage. Every candidate is
+after the ramp and the output stays below half throughout this prefix.
+For $k=1,\ldots,N-1$ put $x=X_k$, $y=X_{k+1}$ and impose
+$(1-r)x+ry=\ell$. Start at $r=3/8$ for the first pair and zero thereafter.
+At $r=1$ the shared voltage is exactly the level for the next pair.
+The first contact exists by continuity. Uniqueness of the contact and
+monotonicity of individual node voltages are unnecessary.
+
+Eliminate to $\dot x=p-a\dot y$, $\dot y=q-b\dot x$. Write
+$U=p-aq$, $V=q-bp$, $J=1-ab$, $D=x-y$, $B=(1-r)U+rV$.
+Differentiating $r=(x-\ell)/D$ gives
+\[
+ \frac{dt}{dr}=\frac{DJ}{B},\qquad
+ \frac{dx}{dr}=\frac{DU}{B},\qquad
+ \frac{dy}{dr}=\frac{DV}{B}.
+\]
+The replay checks $D,J,B>0$ on every surviving tile, with a finite
+upper time bound. Thus the change of clock is valid through each slab.
+For a neighbor $h-l\dot x$ use $D(hJ-lU)/B$, with the analogous
+right formula. More distant rows use their physical velocity times
+$dt/dr$. Linear barriers now use derivatives in $r$.
+
+\sub{Carrying endpoints}
+Intersect the bounds at each time endpoint with the observation
+identities, and at each phase endpoint with its section equation.
+Use the resulting intervals as starts for the next slab. These
+intersections need only be outer approximations. Disjoint face and
+section constraints certify an unreachable face. At a join, apply the
+new clock only after projecting onto the shared section.
+
+\newpage
+\head{06 / VERIFICATION}{Enclosing whole cells and sections}
+\sub{Device enclosures}
+With a mesh of $1/256$ V, normalized drops span $[-38,294]/256$
+and gates span $[-46,302]/256$. Each polarity has 115,536 cells.
+Current queries pad both arguments by $2\cdot 10^{-12}$ V in addition
+to the full gate-offset interval. All queries lie strictly inside the
+outer grid. At zero drop include both modes. On every cell evaluate
+current ranges, two charge gradients and a differentiable current core
+with its gradient and center. The center and slopes give a second
+enclosure by the mean value theorem. Intersect this with direct interval
+evaluation. Full blocks use hulls. Partial cells can restrict the core
+around its center while retaining the whole current correction.
+
+At excess voltage $10^{-10}$ V the channel length modulation factor
+may jump. Continue $\log(1+C\,\Delta/V_a)/C$ smoothly across that cut
+in the core and bound the difference from the capped formula separately.
+Use hulls for unresolved exponential floors, impact, junction and tunneling
+cutoffs. No differentiation through a current step is required. For
+the charge saturation fraction the smaller root satisfies
+$s t^2-(s+d+\delta)t+d=0$, giving
+\[
+ \mathrm{d}t=\frac{(1-t)(\mathrm{d}d-t\,\mathrm{d}s)}{\sqrt{(s-d-\delta)^2+4\delta s}}.
+\]
+For gate tunneling the two channel numerators without the small additive
+constants are $1-(1+d)e^{-d}$ and $e^{-d}-1+d$ for effective drop $d$.
+Integrating $z e^{-z}$ and $(d-z)e^{-z}$ from zero to $d$ bounds even
+near-zero arguments. The edge and body terms are included separately.
+
+\sub{Tiles and elapsed time}
+Project the section identity in both directions wherever the divisor
+excludes zero. Split the longer interval into at most 24 pieces, project
+again, discard only empty intersections and hull the results. For fixed
+other arguments each ratio on page 5 is separately fractional linear in
+$p,q,r$. With positive denominator, successive endpoint tests cover
+the whole box. The same applies inside the brackets below.
+
+As a second bound integrate $t+\lambda(r)D$ with a continuous
+piecewise linear $\lambda$ vanishing at the chosen endpoint. Its rate is
+\[
+ D\left[\frac{J+\lambda(U-V)}{B}+\lambda'\right].
+\]
+Add $\lambda(\mathrm{start})D(\mathrm{start})$ to this integral, then
+intersect with the direct time bound. The fit selects exact binary64
+coefficients and requires no convergence assumption. Refit on the safe
+prefix of the last section for the lower endpoint. Earlier sections
+must all have output below $0.5-10^{-11}$ V in progress coordinates.
+At the last $r=1$ the output is above half even after the proxy reserve.
+Subtract 5 ps from the crossing time to obtain delay.
+
+\sub{Remote rows and file layout}
+Keep $k-5$ to $k+5$ clipped to the path. Extend through the mixed end
+when the window reaches $N-2$. Remote boxes center at one on the left
+and zero on the right. The verifier checks inward signs and propagation
+of both messages by parity and end type. The reserves are $0\le k'\le.45$
+for the multiplier and $|p|\le.025$ on the left or $.0085$ on the right.
+Active boundary messages and voltages must fit. Check the two remote
+source faces in $[-.0012,.0012]$ as well. Check entry before expanding
+a retiring row and use its whole box on reactivation.
+
+After the header read binary64 endpoint pairs $X,Y$ by row at 40 steps/ps.
+Phase rows carry only $X$ at 200 slabs per full section. In either regime
+append $S$ immediately on a stack row. No timing result is stored.
+\newpage
+\head{07 / TIMING}{Keeping a gate shift fixed over the path}
+\sub{An integral that telescopes}
+A separate enclosure of the minimum and maximum velocity at each
+step loses information about constant offsets. To reduce this loss,
+choose a continuous vector $\lambda$ of piecewise linear weights on the
+concatenated slabs. The driving device contributes $-Q_d,+Q_g$ to
+$H_i,H_{i-1}$ and $+I_d,-I_g$ to $F_i,F_{i-1}$. Reverse the signs for
+opposition. Include the shunt $X_i$, omit ideal input rows and use the
+extra drains as on page 3.
+
+Rescale each slab to $s\in[0,1]$. Set $T=dt/ds$, $a,b$ the two end
+weights, $d=b-a$, and $m=(a+b)/2$. The chain rule gives
+\[
+ \frac{d(t+\lambda\cdot H)}{ds}
+ =T(1+m\cdot F)+d\cdot H+(s-\tfrac12)d\cdot(TF).
+\]
+For the last term subtract any constant vector from $TF$ and bound
+the integral by one quarter of the resulting maximum absolute dot
+product. On phase slabs $T$ uses the checked rate divided by 200.
+Use $1/40$ ps on the initial time grid until the earliest possible
+contact, then $[0,1/40]$ with constant weights on uncertain slabs.
+Holding charge and time fixed after contact contributes zero.
+Add the initial weighted charge and subtract the final one after
+summation. Shared boundary terms cancel exactly.
+
+\sub{Affine remainders and rate dependence}
+Write each drain current or terminal charge on a query as
+$c+a_x(x-x_0)+a_g(g-g_0)$ with arbitrary binary slopes. For each
+cell centered at $(u,v)$, enclose $c$ by subtracting the linear part
+at $(u,v)$ from the center enclosure, then adding the interval slope
+differences times the restricted displacements from that center.
+Hull all touched cells. For drain current fit only the smooth core
+and include its entire correction. Range gate current directly.
+Include origin rounding and the current pads. Internal voltages and
+extra fixed-gate shifts are ranged locally.
+
+Use $T_0$ at the midpoint of the slab rate enclosure. In
+$T_0(1+m\cdot F)+d\cdot H$ collect coefficients of each node before
+ranging voltages. Keep one coefficient per path-gate shift across
+all slabs and both boundary terms. Only then multiply by its shift
+range. For $(T-T_0)(1+m\cdot F)$ allow the full offset range locally.
+The expression is affine in $T$ for fixed state, so evaluate both
+endpoints. Repeat on each voltage tile with its own rate and intersect
+the hull with the slab bound before adding the drift allowance.
+
+\sub{From the end plane to first passage}
+Backward tridiagonal fits select weights to reduce voltage dependence.
+No optimality or accuracy of the fit is assumed. The checker verifies
+support including the next gate load. On the final section the output
+is $\ell-(1-r)D$. Starting with the first slab that can reach half
+minus the reserve, sum all remaining maximum durations. Subtract
+between zero and this sum from the end-plane time. Intersect with the
+independent section clock on page 6 and subtract the 5 ps trigger.
+\newpage
+\head{08 / REPLAY}{Witnesses and independent measurements}
+\sub{Checking the width comparison}
+For each box we verify F and S with zero remaining shift radius.
+The table uses the finer grid for mixed $W=10$ mV only. Each displayed
+bound rounds independently. The final columns use a separate numerical
+solver on four sign patterns and twelve seeded interior vectors. The
+numerical span is the difference of sampled extremes. The width/span
+column is a numerical diagnostic.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{lrr@{\quad}rrrr}
+\toprule
+Path & $N$ & mV & $F\le$ (ps) & $S\ge$ (ps) & Span (ps) & Width/span\\
+\midrule
+Inverter & 16 & 10 & 78.83145 & 81.45963 & 3.90354 & 1.9479\\
+Inverter & 16 & 30 & 75.16939 & 85.64287 & 11.74644 & 2.3797\\
+Inverter & 32 & 10 & 159.56866 & 164.89960 & 7.94911 & 1.9527\\
+Inverter & 32 & 30 & 152.12661 & 173.43690 & 23.92074 & 2.3831\\
+\midrule
+Mixed & 16 & 10 & 80.34223 & 83.63526 & 3.98073 & 2.1242\\
+Mixed & 16 & 30 & 77.02027 & 87.39331 & 11.97860 & 2.5702\\
+Mixed & 32 & 10 & 160.70961 & 167.52108 & 8.02628 & 2.0389\\
+Mixed & 32 & 30 & 153.97673 & 175.18662 & 24.15290 & 2.4787\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Reproduction and checks}
+Run \code{python3 reproduce.py} for the interval replay, refusal tests
+and numerical comparison. Use \code{--spice} to add ngspice 47.
+On a little-endian binary64 system assume nearest rounding, gradual
+underflow, correctly rounded basic arithmetic and square root, accurate
+decimal conversion and no contraction. Use outward neighbors, degree
+16 for exp after $\log 2$ reduction, degree 25 for the log atanh series
+and degree 15 for the small arctangent. \code{audit.py} checks rational
+tail bounds. The fitter, simulation and external deck supply no proof
+data. The code has not been formally verified.
+
+The separate solver interpolates currents and charges on each side
+of exchange, relaxes for 40 ps at low input, then uses RK4 with
+60 steps/ps and linear crossing interpolation. A 30 steps/ps run
+checks sensitivity. For F, S and three random vectors per row,
+direct ngspice simulation with maximum step 20 fs agreed within
+0.191 fs. This is an observation at selected points.
+
+The independent device test uses four bias sources, both polarities,
+both signs of drain drop and separate drain and gate AC excitations.
+An additional field setting tests leakage close to zero. Removing
+the cubic body factor triggers rejection. See \code{MODEL.md} for
+equation numbers, implementation conventions and exclusions.
+
+\sub{Scope and sources}
+The results describe one predictive specialization. No inference is
+made about manufacturing spread or other models. AI systems were used
+extensively for the proofs, programs and text. There has been no
+human expert or journal review of this package.
+
+{\small
+[1] J. R. Phillips, \href{https://patents.google.com/patent/US8180621B2/en}{US 8,180,621}, 2012, Figs. 2--4.\par
+[2] UC Berkeley BSIM Group, \href{https://ngspice.sourceforge.io/external-documents/models/BSIM480_Manual.pdf}{BSIM4.8.0 User's Manual}, 2013, chapters 1--7 and 11--13.\par
+[3] \href{https://mec.umn.edu/ptm/}{Predictive Technology Model}, 45 nm HP. W. Zhao and Y. Cao, IEEE TED 53 (2006), 2816--2823.\par
+[4] \href{https://ngspice.sourceforge.io/}{ngspice}, release 47, BSIM4 setup, temperature and load routines.}
+\end{document}
