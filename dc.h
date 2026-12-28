@@ -22,6 +22,9 @@ inline void dc(){
         B f=box(k,1-B(z),r+w).first-box(!k,z,1-r+w).first;
         B both=f+hull(tail,B(0));
         require(z==r.lo?both.lo>0:both.hi<0,"DC sign");
+#ifdef LEAN_DC
+        printf("\nFACE %d %a %a %a\n",k,z,both.lo,both.hi);
+#endif
         printf("%c x=%g own [%g,%g] tail [%g,%g]\n","np"[k],z,f.lo,f.hi,tail.lo,tail.hi);
     }
   }
@@ -56,9 +59,15 @@ inline void branchDC(){
             B s=u.first+u.second-fingers*box(k,v,1+w).first;
             printf(" S [%.9g,%.9g]",s.lo,s.hi);fflush(stdout);
             require(v==r.lo?s.lo>0:s.hi<0,"source DC");
+#ifdef LEAN_DC
+        printf("\nFACE %d %a %a %a\n",i+2,v,s.lo,s.hi);
+#endif
         }
         puts("");fflush(stdout);
         require(v==r.lo?f.lo>0:f.hi<0,"mixed DC");
+#ifdef LEAN_DC
+        printf("\nFACE %d %a %a %a\n",i,v,f.lo,f.hi);
+#endif
     }
     test_dc=false;
 }

@@ -81,6 +81,9 @@ void certify(const char* file){
             state=end;
         }
     }
+#ifdef LEAN_CLOCKS
+    printf("START %d %d\n",int(early),int(late));
+#endif
     B delay=B(early,late)/m-5;
     double lower=delay.lo;
     all.early=early;double lateLoss=0;
@@ -124,13 +127,21 @@ void certify(const char* file){
             state=end;
           }
           require(k==n-1||!crossed,"premature hit");
-          delay=delay+time.range(M);
+          const B window=time.range(M);
+#ifdef LEAN_CLOCKS
+          printf("WINDOW %d %a %a\n",k,window.lo,window.hi);
+#endif
+          delay=delay+window;
           lower=delay.lo;
         }
         require(crossed&&state.x[n].lo>.5+2e-12,"terminal");
         all.terminal=state;
         printf("classic %.9f %.9f loss %.8f\n",delay.lo,delay.hi,lateLoss);fflush(stdout);
-        delay=meet(delay,all.run(c)-5-B(0,lateLoss));
+        const B potential=all.run(c);
+#ifdef LEAN_CLOCKS
+        printf("POTENTIAL %a %a %a\n",potential.lo,potential.hi,lateLoss);
+#endif
+        delay=meet(delay,potential-5-B(0,lateLoss));
         lower=delay.lo;
     }
     require(in.peek()==EOF&&in.eof()&&!in.bad(),"trailing data");

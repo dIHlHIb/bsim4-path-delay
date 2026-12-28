@@ -1,6 +1,6 @@
 # First-passage bounds for BSIM4 logic paths
 
-**How much can small, independent gate voltage shifts change the delay of a chain of logic gates?** For chains of 16 and 32 transistor-level stages, this package gives lower and upper delay bounds that hold for every combination of shifts up to 10 mV or 30 mV per transistor. A checker verifies all eight cases. Two particular settings per case show how much of the interval width is real spread. Across the eight experiments the largest certified upper bound on enclosure width divided by attainable spread is **2.9680**.
+**How much can small, independent gate voltage shifts change the delay of a chain of logic gates?** For chains of 16 and 32 transistor-level stages, this package gives lower and upper delay bounds that hold for every combination of shifts up to 10 mV or 30 mV per transistor. A checker verifies all eight cases. Two settings per case give a lower bound on spread for the comparison differential inclusion. Across the eight experiments the largest certified upper bound on enclosure width divided by attainable spread for that inclusion is **2.9680**. Existence through every switch of the literal device law remains open.
 
 [Paper](paper.pdf) · [Equation audit](MODEL.md) · [Coefficients](PARAMETERS.md) · [Proof details](PROOF.md) · [Checker](check.cpp)
 
@@ -27,6 +27,30 @@ F sets every gate to +W on odd stages and −W on even ones. S reverses the patt
 
 Each proof entry rounds separately outwards from binary64 endpoints. The spread uses the lower bound at S minus the upper bound at F. Width/spread uses exact rational arithmetic on the original binary64 endpoints. Width/span uses floating-point arithmetic and the simulated span. F and S need not be extrema. The tighter mixed 10 mV witness bounds use the half-size grid. Every full box uses the standard grid.
 
+## Conditional Lean proof
+
+From this directory, with Lean 4.19.0 and Std, run
+
+```sh
+sh check-lean.sh
+```
+
+[Delay.eight_cases](lean/Main.lean) proves the eight first-passage
+enclosures and the factor 2.9680 under explicit analytic and local clock
+hypotheses. The kernel checks DC face signs, the clock sums, potential correction and
+intersection, five-ps trigger adjustment, existence of the first hit given
+the trace hypotheses, and the spread bound from two attainable witnesses.
+It uses exact ticks for all archived endpoints. Passage times may be arbitrary
+points on the ordered time axis.
+
+The model takes the comparison solution relation as a parameter. DC existence follows
+conditionally from the face enclosures, continuity and the external
+Poincaré–Miranda theorem. Inclusion continuation, the numerical device replay
+and its implication for the clock and face bounds remain outside Lean. See the [proof scope and
+assumptions](lean/README.md). To rerun the C++ checks on all 28 input files
+and compare their emitted clock data before checking the Lean proof, run
+`sh check-lean.sh --replay` with the dependencies below.
+
 ## Reproduce locally
 
 Use Python 3.9+, a C++17 compiler with POSIX headers, and little-endian IEEE binary64 as specified in the paper. On the tested arm64 Mac, from this directory run
@@ -51,4 +75,4 @@ Set `CXX` to select a compiler. `DELAY_STOP_FILE` names an optional stop flag an
 
 A file starts with an ASCII line containing type, N, W in mV, time steps per ps and phase subdivisions. INV or MIX denotes the topology. A suffix F or S fixes the vector. Subsequent little-endian double pairs contain lower and upper controls in the order described on page 6. The checker validates the faces and the clock before reporting a delay. Headers, endpoint order, truncation and end of file are checked. The replay driver also enforces the expected type and discretization for every file.
 
-AI systems were used extensively in producing these programs, proofs and text. This package has had no human expert or journal review. [MIT for original programs and certificate data, CC BY 4.0 for exposition](LICENSE). Third-party models, publications and tools retain their own terms.
+By dIHlHIb. AI systems wrote these programs, proofs and text. This package has had no human or journal review. [MIT for original programs and certificate data, CC BY 4.0 for exposition](LICENSE). Third-party models, publications and tools retain their own terms.
